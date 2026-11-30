@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright 2026, Arm Limited and/or its affiliates.
 # SPDX-License-Identifier: Apache-2.0
 [build-system]
-requires = ["hatchling", "uv-dynamic-versioning", "mlia>=0.14.0,<0.15.0"]
+requires = ["hatchling", "uv-dynamic-versioning", "mlia>=0.14.2.dev1,<0.15.0"]
 build-backend = "hatchling.build"
 
 [project]
@@ -42,9 +42,16 @@ modules = ["mlia.model_explorer.worker"]
 
 [tool.mlia.runtime]
 id = "arm/model-explorer/public"
+label = "Model Explorer runtime"
 python = "3.12"
 architectures = ["x86_64"]
 indexes = ["https://download.pytorch.org/whl/cpu"]
+
+[[tool.mlia.runtime.components]]
+name = "ai-edge-model-explorer"
+
+[[tool.mlia.runtime.components]]
+name = "vgf-adapter-model-explorer"
 
 [tool.mlia.runtime.operations."model-explorer/process"]
 entrypoint = "mlia.model_explorer.worker:run"
