@@ -22,6 +22,7 @@ plugin with ML Inference Advisor (MLIA).
 - [Contributing](#contributing)
 - [Releases](#releases)
 - [License](#license)
+- [Wheel SBOM](#wheel-sbom)
 - [Trademarks and copyrights](#trademarks-and-copyrights)
 
 ## Overview
@@ -144,6 +145,13 @@ for the release history.
 
 This project is licensed under Apache License 2.0. See
 [`LICENSES/Apache-2.0.txt`](LICENSES/Apache-2.0.txt).
+
+## Wheel SBOM
+
+Each wheel includes a software bill of materials (SBOM) listing bundled software
+and third-party components. Open the `.whl` file as a ZIP archive to find the
+CycloneDX JSON document at
+`<distribution>.dist-info/sboms/mlia-model-explorer.cdx.json`.
 
 ## Trademarks and copyrights
 

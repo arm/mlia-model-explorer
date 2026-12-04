@@ -5,6 +5,7 @@ requires = ["hatchling", "uv-dynamic-versioning", "mlia>=0.14.2.dev1,<0.15.0"]
 build-backend = "hatchling.build"
 
 [project]
+license = "Apache-2.0"
 name = "mlia-runtime-model-explorer"
 dynamic = ["version"]
 requires-python = ">=3.12,<3.13"
