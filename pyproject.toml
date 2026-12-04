@@ -96,6 +96,7 @@ fallback-version = "0.0.0.dev0"
 testpaths = ["tests"]
 pythonpath = ["src"]
 addopts = [
+    "--ignore=tests/e2e",
     "--cov=mlia.model_explorer",
     "--cov-report=term-missing",
     "--cov-report=xml:coverage.xml",

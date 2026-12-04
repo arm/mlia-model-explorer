@@ -25,15 +25,25 @@ Artifact and browser tests cover public imports, adapter mappings, graph-qualifi
 navigation, overlay routing, bundle selection, escaping, and execution of the
 vendored visualizer when a supported headless browser is available.
 
-Run the separate runtime check with real models to verify graph export, HTML
-bundling, and frontend dependency isolation:
+## Installed-runtime tests
+
+Build the wheel with `uv build --wheel`, then run from the repository root in
+a separate frontend environment:
 
 ```bash
-uv run python tests/e2e/check_runtime.py model.tflite model.pt2 model.onnx
+uv venv --python 3.12 report/runtime-frontend
+uv pip install --python report/runtime-frontend/bin/python dist/*.whl pytest
+uv run --no-project --python report/runtime-frontend/bin/python python -m pytest \
+  -c tests/e2e/pytest.ini tests/e2e --model MODEL.tflite --model MODEL.pt2 \
+  --basetemp=report/runtime-e2e
 ```
 
-It provisions the selected runtime on first use. `--execution-profile` selects
-a custom profile; `--output-dir` changes the default `report/runtime-e2e` directory.
+This checks runtime execution and frontend dependency isolation. The separate
+pytest configuration uses the installed wheel and excludes unit-test fixtures
+and coverage settings. Normal unit-test runs do not collect these tests.
+
+Repeat `--model` to test additional formats; `--execution-profile` selects
+a custom processing profile.
 
 ## Local sibling checkouts
 
