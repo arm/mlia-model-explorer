@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright 2026, Arm Limited and/or its affiliates.
 # SPDX-License-Identifier: Apache-2.0
 [build-system]
-requires = ["hatchling", "uv-dynamic-versioning", "mlia>=0.14.2.dev1,<0.15.0"]
+requires = ["hatchling", "uv-dynamic-versioning", "mlia>=0.14.2,<0.15.0"]
 build-backend = "hatchling.build"
 
 [project]
@@ -14,11 +14,11 @@ dependencies = [
     "model-explorer-onnx==0.4.2",
     "torch==2.14.0+cpu",
     "executorch==1.5.1",
-    "etrecord-adapter-model-explorer==0.2.1",
-    "pte-adapter-model-explorer==0.2.0",
-    "spirv-adapter-model-explorer==0.2.1",
-    "tosa-adapter-model-explorer==0.1.0",
-    "vgf-adapter-model-explorer==0.5.2",
+    "etrecord-adapter-model-explorer==0.2.2",
+    "pte-adapter-model-explorer==0.2.2",
+    "spirv-adapter-model-explorer==0.2.2",
+    "tosa-adapter-model-explorer==0.2.1",
+    "vgf-adapter-model-explorer==0.5.3",
 ]
 
 [tool.hatch.version]
