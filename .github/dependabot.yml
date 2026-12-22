@@ -3,7 +3,17 @@
 
 version: 2
 updates:
+  - package-ecosystem: npm
+    directory: "/.github/sbom/tooling"
+    schedule:
+      interval: weekly
+      timezone: Europe/London
+    cooldown:
+      default-days: 7
+
   - package-ecosystem: github-actions
+    cooldown:
+      default-days: 7
     directory: "/"
     schedule:
       interval: weekly

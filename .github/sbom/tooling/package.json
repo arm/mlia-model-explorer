@@ -1,0 +1,9 @@
+{
+  "name": "mlia-model-explorer-sbom-tools",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@cyclonedx/cyclonedx-npm": "7.0.1"
+  }
+}

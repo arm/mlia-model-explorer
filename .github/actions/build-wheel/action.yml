@@ -25,28 +25,26 @@ runs:
       with:
         enable-cache: false
 
-    - name: Set internal development version
-      if: inputs.internal-dev-version == 'true'
-      shell: bash
-      run: |
-        LATEST_TAG=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | grep -E '^v[0-9]+[.][0-9]+[.][0-9]+$' | head -n 1 || true)
-        if [[ -z "$LATEST_TAG" ]]; then
-          NEXT_VERSION="0.1.0"
-        else
-          BASE_VERSION="${LATEST_TAG#v}"
-          IFS=. read -r MAJOR MINOR PATCH <<< "$BASE_VERSION"
-          NEXT_VERSION="${MAJOR}.${MINOR}.$((10#$PATCH + 1))"
-        fi
-        SHORT_SHA="${GITHUB_SHA::7}"
-        DEV_VERSION="${NEXT_VERSION}.dev${GITHUB_RUN_NUMBER}+${SHORT_SHA}"
-        echo "Building internal development version ${DEV_VERSION} from ${GITHUB_SHA}"
-        echo "UV_DYNAMIC_VERSIONING_BYPASS=${DEV_VERSION}" >> "$GITHUB_ENV"
-
     - name: Build plugin package
       shell: bash
       env:
         BUILD_PYTHON_VERSION: ${{ inputs.python-version }}
-      run: uv build --python "$BUILD_PYTHON_VERSION"
+        INTERNAL_DEV_VERSION: ${{ inputs.internal-dev-version }}
+      run: |
+        if [[ "$INTERNAL_DEV_VERSION" == "true" ]]; then
+          LATEST_TAG=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | grep -E '^v[0-9]+[.][0-9]+[.][0-9]+$' | head -n 1 || true)
+          if [[ -z "$LATEST_TAG" ]]; then
+            NEXT_VERSION="0.1.0"
+          else
+            BASE_VERSION="${LATEST_TAG#v}"
+            IFS=. read -r MAJOR MINOR PATCH <<< "$BASE_VERSION"
+            NEXT_VERSION="${MAJOR}.${MINOR}.$((10#$PATCH + 1))"
+          fi
+          SHORT_SHA="${GITHUB_SHA::7}"
+          export UV_DYNAMIC_VERSIONING_BYPASS="${NEXT_VERSION}.dev${GITHUB_RUN_NUMBER}+${SHORT_SHA}"
+          echo "Building internal development version ${UV_DYNAMIC_VERSIONING_BYPASS} from ${GITHUB_SHA}"
+        fi
+        uv build --python "$BUILD_PYTHON_VERSION"
 
     - name: Upload plugin package artifact
       uses: actions/upload-artifact@b4b15b8c7c6ac21ea08fcf65892d2ee8f75cf882 # v4.4.3

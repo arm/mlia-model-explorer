@@ -99,7 +99,8 @@ jobs:
         uses: browser-actions/setup-chrome@48483d551c22a1fe6154c6a195ccc6d5773dc8c4 # v2
         with:
           chrome-version: stable
-      - uses: ./.github/actions/build-wheel
+      # Actionlint does not yet support GitHub's self-repository syntax.
+      - uses: ./.github/actions/build-wheel # zizmor: ignore[self-repository]
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           internal-dev-version: >-
@@ -141,9 +142,9 @@ jobs:
             --output-file sbom/mlia-model-explorer-wheel.cdx.json
           python scripts/add-sbom-disclaimer.py \
             sbom/mlia-model-explorer-wheel.cdx.json
-      - name: Create vendored Model Explorer visualizer SBOM
+      - name: Prepare visualizer SBOM metadata
         run: |
-          npm install --global @cyclonedx/cyclonedx-npm@4.2.1
+          npm ci --prefix .github/sbom/tooling --ignore-scripts --no-audit --no-fund
           VISUALIZER_SBOM_DIR="${RUNNER_TEMP}/model-explorer-visualizer-sbom"
           mkdir -p "${VISUALIZER_SBOM_DIR}"
           cp .ci/model-explorer-public/src/ui/package.json \
@@ -153,21 +154,23 @@ jobs:
           npm pkg set \
             name=ai-edge-model-explorer-visualizer \
             version=0.1.2
-          npm install \
-            --package-lock-only \
-            --ignore-scripts \
-            --save-exact \
-            @dagrejs/dagre@1.1.1 \
-            @dagrejs/graphlib@2.2.1
-          cyclonedx-npm \
+          popd
+      - name: Add embedded worker dependency metadata
+        working-directory: ${{ runner.temp }}/model-explorer-visualizer-sbom
+        # Metadata only: no packages are installed and lifecycle scripts are disabled.
+        run: >- # zizmor: ignore[adhoc-packages]
+          npm install --package-lock-only --ignore-scripts --save-exact --omit-lockfile-registry-resolved
+          @dagrejs/dagre@1.1.1 @dagrejs/graphlib@2.2.1
+      - name: Create vendored Model Explorer visualizer SBOM
+        run: |
+          "${GITHUB_WORKSPACE}/.github/sbom/tooling/node_modules/.bin/cyclonedx-npm" \
             --package-lock-only \
             --omit dev \
             --mc-type library \
             --output-format JSON \
             --output-file \
             "${GITHUB_WORKSPACE}/sbom/model-explorer-visualizer.cdx.json" \
-            package.json
-          popd
+            "${RUNNER_TEMP}/model-explorer-visualizer-sbom/package.json"
           python scripts/add-sbom-disclaimer.py \
             sbom/model-explorer-visualizer.cdx.json
       - name: Upload project SBOM
@@ -259,7 +262,8 @@ jobs:
       - classify_release_ref
       - build_and_test_wheel
       - publish_release
-    uses: ./.github/workflows/docs.yml
+    # Actionlint does not yet support GitHub's self-repository syntax.
+    uses: ./.github/workflows/docs.yml # zizmor: ignore[self-repository]
     with:
       publish: true
       release-tag: ${{ github.ref_name }}
@@ -316,16 +320,30 @@ jobs:
           name: project-sbom
           path: sbom
       - name: Publish GitHub release
-        uses: softprops/action-gh-release@5be0e66d93ac7ed76da52eca8bb058f665c3a5fe # v2.4.2
-        with:
-          tag_name: ${{ github.ref_name }}
-          name: ${{ github.ref_name }}
-          body_path: CHANGELOG.md
-          prerelease: ${{ needs.classify_release_ref.outputs.is_prerelease_tag == 'true' }}
-          files: |
-            dist/*
-            sbom/*.json
-          token: ${{ github.token }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          REF_NAME: ${{ github.ref_name }}
+          PRE_RELEASE: ${{ needs.classify_release_ref.outputs.is_prerelease_tag == 'true' }}
+        run: |
+          shopt -s nullglob globstar
+          assets=(dist/* sbom/*.json)
+          if (( ${#assets[@]} == 0 )); then
+            echo "No release assets found." >&2
+            exit 1
+          fi
+          release_args=(--prerelease="$PRE_RELEASE")
+          if is_draft=$(gh release view "$REF_NAME" --json isDraft --jq '.isDraft' 2>/dev/null); then
+            gh release edit "$REF_NAME" --title "$REF_NAME" --notes-file CHANGELOG.md "${release_args[@]}"
+            gh release upload "$REF_NAME" "${assets[@]}" --clobber
+            if [ "$is_draft" = "true" ]; then
+              gh release edit "$REF_NAME" --draft=false
+            fi
+          else
+            gh release create "$REF_NAME" "${assets[@]}" \
+              --title "$REF_NAME" --notes-file CHANGELOG.md --verify-tag "${release_args[@]}"
+          fi
 
   sync-commits-to-public-repo:
     name: Sync commits to public repo

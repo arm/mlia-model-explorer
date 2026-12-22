@@ -20,6 +20,7 @@ uv.lock
 local-overrides.txt
 coverage.xml
 .mkdocs/site
+/.github/sbom/tooling/node_modules/
 
 # Runtime publishing inputs and generated archives
 /runtime/inputs/
