@@ -102,7 +102,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
           ref: ${{ inputs.source-ref || github.ref }}
-      - uses: astral-sh/setup-uv@94527f2e458b27549849d47d273a16bec83a01e9 # v7
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v7
         with:
           enable-cache: false
           python-version: ${{ env.PYTHON_VERSION }}
