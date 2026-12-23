@@ -206,7 +206,7 @@ jobs:
           )
         )
       }}
-    runs-on: ["${{ vars.UBUNTU_RUNNER }}", "X64"]
+    runs-on: ${{ vars.UBUNTU_RUNNER }}
     needs:
       - classify_release_ref
       - build_and_test_wheel
