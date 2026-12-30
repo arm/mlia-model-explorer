@@ -17,9 +17,9 @@ same environment. The worker selects the adapter for each file. The existing
 standalone PTE restrictions.
 
 ```bash
-mlia check model.pt2 -t ai-tile --model-explorer files \
+mlia check MODEL --target-profile TARGET --model-explorer files \
   --model-explorer-execution-profile arm/model-explorer
-mlia check model.pt2 -t ai-tile --model-explorer files --show-plan
+mlia check MODEL --target-profile TARGET --model-explorer files --show-plan
 ```
 
 `--model-explorer-execution-profile` accepts a catalog profile name or a TOML

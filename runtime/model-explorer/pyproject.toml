@@ -1,7 +1,7 @@
 # SPDX-FileCopyrightText: Copyright 2026, Arm Limited and/or its affiliates.
 # SPDX-License-Identifier: Apache-2.0
 [build-system]
-requires = ["hatchling", "uv-dynamic-versioning", "mlia>=0.14.2,<0.15.0"]
+requires = ["hatchling", "uv-dynamic-versioning", "mlia>=0.14.3.dev8,<0.15.0"]
 build-backend = "hatchling.build"
 
 [project]
@@ -42,6 +42,7 @@ modules = ["mlia.model_explorer.worker"]
 "../../LICENSES/Apache-2.0.txt" = "mlia_runtime_assets/resources/licenses/Apache-2.0.txt"
 
 [tool.mlia.runtime]
+in_process = true
 id = "arm/model-explorer/public"
 label = "Model Explorer runtime"
 python = "3.12"
